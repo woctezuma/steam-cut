@@ -17,8 +17,17 @@ pip install -r requirements.txt
 
 ## Usage
 
+Fetch the top 100 games and write the result to `output.csv`:
+
 ```bash
 python main.py
+```
+
+Query specific app IDs, limit the number of top games, or choose another output file:
+
+```bash
+python main.py --app-id 4000 570
+python main.py --top 10 --output top_10.csv
 ```
 
 ## References
