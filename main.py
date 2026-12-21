@@ -10,6 +10,8 @@ import steamspypi
 
 logger = logging.getLogger(__name__)
 
+__version__ = '1.0.0'
+
 REQUEST_DELAY_IN_SECONDS = 1
 REQUEST_TIMEOUT_IN_SECONDS = 10
 MAX_REQUEST_ATTEMPTS = 3
@@ -155,6 +157,19 @@ def parse_args(cli_args: list[str] | None = None) -> argparse.Namespace:
         action='store_true',
         help='do not print the per-app progress to stdout',
     )
+    parser.add_argument(
+        '--log-level',
+        type=str,
+        choices=['DEBUG', 'INFO', 'WARNING', 'ERROR'],
+        default='INFO',
+        help='verbosity of the retry and rate-limit logs (default: INFO)',
+    )
+    parser.add_argument(
+        '--version',
+        action='version',
+        version=f'%(prog)s {__version__}',
+        help='show the version and exit',
+    )
 
     args = parser.parse_args(cli_args)
 
@@ -164,10 +179,10 @@ def parse_args(cli_args: list[str] | None = None) -> argparse.Namespace:
     return args
 
 
-if __name__ == '__main__':
-    logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
+def main(cli_args: list[str] | None = None) -> int:
+    args = parse_args(cli_args)
 
-    args = parse_args()
+    logging.basicConfig(level=args.log_level, format='%(levelname)s: %(message)s')
 
     app_ids = args.app_id if args.app_id is not None else get_top_app_ids(args.top)
 
@@ -177,3 +192,9 @@ if __name__ == '__main__':
     )
 
     write_review_summary_to_csv(review_summary, args.output)
+
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

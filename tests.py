@@ -100,6 +100,7 @@ class TestMainMethods(unittest.TestCase):
         assert args.top == 100
         assert args.output == 'output.csv'
         assert args.quiet is False
+        assert args.log_level == 'INFO'
 
     def test_parse_args_custom(self) -> None:
         args = main.parse_args(
@@ -112,16 +113,45 @@ class TestMainMethods(unittest.TestCase):
                 '--output',
                 'out.csv',
                 '--quiet',
+                '--log-level',
+                'DEBUG',
             ],
         )
         assert args.app_id == [4000, 570]
         assert args.top == 10
         assert args.output == 'out.csv'
         assert args.quiet is True
+        assert args.log_level == 'DEBUG'
 
     def test_parse_args_rejects_out_of_range_top(self) -> None:
         with pytest.raises(SystemExit):
             main.parse_args(['--top', '0'])
+
+    def test_parse_args_version(self) -> None:
+        with pytest.raises(SystemExit) as exc_info:
+            main.parse_args(['--version'])
+        assert exc_info.value.code == 0
+
+    @mock.patch.object(main.time, 'sleep')
+    @mock.patch.object(main.requests, 'get')
+    def test_main(
+        self,
+        mock_get: mock.Mock,
+        mock_sleep: mock.Mock,
+    ) -> None:
+        mock_get.return_value = build_response(ok=True, total_reviews=42)
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            output_path = str(Path(tmp_dir) / 'output.csv')
+            exit_code = main.main(
+                ['--app-id', '4000', '--output', output_path, '--quiet'],
+            )
+            with Path(output_path).open(newline='') as csv_file:
+                rows = list(csv.reader(csv_file))
+
+        assert exit_code == 0
+        assert rows == [['AppID', 'Steam', 'Non-Steam'], ['4000', '42', '42']]
+        assert mock_sleep.called
 
 
 if __name__ == '__main__':

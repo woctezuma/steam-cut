@@ -8,7 +8,7 @@ This repository contains Python code to fetch the number of reviews for Steam an
 
 ## Requirements
 
--   Install the latest version of [Python 3.X](https://www.python.org/downloads/).
+-   Install Python 3.14 (pinned in `.python-version` and in the CI matrix).
 -   Install the required packages:
 
 ```bash
@@ -28,6 +28,13 @@ Query specific app IDs, limit the number of top games, or choose another output 
 ```bash
 python main.py --app-id 4000 570
 python main.py --top 10 --output top_10.csv
+```
+
+Show the version, or adjust the verbosity of the retry and rate-limit logs:
+
+```bash
+python main.py --version
+python main.py --log-level DEBUG
 ```
 
 ## References
